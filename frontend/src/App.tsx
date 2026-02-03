@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './App.css'
+import { config, getApiUrl } from './config'
 
 interface HealthCheckResult {
   status: string
@@ -17,7 +18,7 @@ function App() {
     const startTime = performance.now()
 
     try {
-      const response = await fetch('/api/health')
+      const response = await fetch(getApiUrl('/health'))
       const endTime = performance.now()
       const latency = Math.round(endTime - startTime)
 
@@ -38,6 +39,7 @@ function App() {
   return (
     <div className="container">
       <h1>SaaS Application</h1>
+      <p className="env-badge">Environment: {config.env}</p>
       <div className="card">
         <button onClick={checkHealth} disabled={loading}>
           {loading ? 'Checking...' : 'Check Health'}

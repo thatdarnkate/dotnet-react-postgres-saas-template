@@ -17,6 +17,7 @@ A multi-tenant SaaS application scaffold with .NET 9 backend, React/TypeScript f
 ├── docker-compose.yml
 ├── setup.sh
 ├── start.sh
+├── stop.sh
 ├── restart-backend.sh
 ├── restart-frontend.sh
 ├── test-backend.sh
@@ -41,36 +42,50 @@ Install dependencies and pull Docker images:
 
 ### Start the Application
 
-Launch the full stack with Docker Compose:
+Start services locally (recommended for development):
 
 ```bash
-./start.sh
+./start.sh local
+```
+
+Or start with Docker:
+
+```bash
+./start.sh docker
 ```
 
 Access the application:
 
 - **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:5000
-- **Health Check**: http://localhost:5000/health
+- **Backend API**: http://localhost:5001
+- **Health Check**: http://localhost:5001/health
 
-### Restart Individual Services
+### Stop the Application
 
-Rebuild and restart the backend:
+Stop local services:
+
+```bash
+./stop.sh local
+```
+
+Stop Docker containers:
+
+```bash
+./stop.sh docker
+```
+
+### Restart Individual Docker Services
+
+Rebuild and restart the backend (Docker only):
 
 ```bash
 ./restart-backend.sh
 ```
 
-Rebuild and restart the frontend:
+Rebuild and restart the frontend (Docker only):
 
 ```bash
 ./restart-frontend.sh
-```
-
-### Stop the Application
-
-```bash
-docker compose down
 ```
 
 ## Testing
@@ -134,43 +149,95 @@ npm run test:e2e    # E2E tests
 
 - **PostgreSQL 16** with automatic tenant query filters
 
-## Configuration
+## Environment Configuration
 
-### Backend Configuration
+The application supports three environments: **development**, **staging**, and **production**.
 
-Environment variables or `appsettings.json`:
+### Backend Environments
 
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Host=postgres;Database=saas_db;Username=postgres;Password=postgres"
-  },
-  "JwtSettings": {
-    "Secret": "your-secret-key-at-least-32-characters",
-    "Issuer": "SaaSApp",
-    "Audience": "SaaSApp",
-    "ExpirationInMinutes": 60
-  }
-}
+Configuration files in `backend/Backend.API/`:
+
+| File | Environment | Usage |
+|------|-------------|-------|
+| `appsettings.json` | Base | Default configuration |
+| `appsettings.Development.json` | Development | Local development with localhost |
+| `appsettings.Staging.json` | Staging | Staging server (update placeholders) |
+| `appsettings.Production.json` | Production | Production server (update placeholders) |
+
+Set the environment via `ASPNETCORE_ENVIRONMENT`:
+
+```bash
+# Development
+ASPNETCORE_ENVIRONMENT=Development dotnet run
+
+# Staging
+ASPNETCORE_ENVIRONMENT=Staging dotnet run
+
+# Production
+ASPNETCORE_ENVIRONMENT=Production dotnet run
 ```
 
-### Docker Environment
+### Frontend Environments
 
-Configure in `docker-compose.yml` or via environment variables:
+Environment files in `frontend/`:
 
-- `ASPNETCORE_ENVIRONMENT` - Runtime environment
-- `ConnectionStrings__DefaultConnection` - Database connection string
+| File | Environment | Usage |
+|------|-------------|-------|
+| `.env.development` | Development | Local development (http://localhost:5001) |
+| `.env.staging` | Staging | Staging API URL (update placeholder) |
+| `.env.production` | Production | Production API URL (update placeholder) |
+| `.env.example` | Reference | Template for environment variables |
+
+Build commands:
+
+```bash
+cd frontend
+
+# Development server
+npm run dev
+
+# Build for environments
+npm run build:development
+npm run build:staging
+npm run build:production
+```
+
+### Configuring Staging/Production URLs
+
+1. **Backend** - Update the placeholder values in:
+   - `appsettings.Staging.json` - Replace `STAGING_*_PLACEHOLDER` values
+   - `appsettings.Production.json` - Replace `PRODUCTION_*_PLACEHOLDER` values
+
+2. **Frontend** - Update the API URLs in:
+   - `.env.staging` - Set `VITE_API_URL` to your staging API URL
+   - `.env.production` - Set `VITE_API_URL` to your production API URL
 
 ## Development
 
-### Local Backend Development
+### Local Development (Recommended)
+
+Start both services locally:
+
+```bash
+./start.sh local
+```
+
+Stop local services:
+
+```bash
+./stop.sh local
+```
+
+### Manual Local Development
+
+Backend:
 
 ```bash
 cd backend
-dotnet watch run --project Backend.API
+dotnet watch run --project Backend.API --urls "http://localhost:5001"
 ```
 
-### Local Frontend Development
+Frontend (in a separate terminal):
 
 ```bash
 cd frontend
